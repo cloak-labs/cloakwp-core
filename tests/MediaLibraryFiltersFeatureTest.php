@@ -35,6 +35,15 @@ final class MediaLibraryFiltersFeatureTest extends TestCase
     )));
   }
 
+  public function testQueryOnlyRegistrationSkipsAdminHooks(): void
+  {
+    $filter = \CloakWP\Core\Media\LibraryFilter::make('topic');
+    LibraryFilters::add($filter, withAdmin: false);
+    self::assertSame($filter, LibraryFilters::get('topic'));
+    self::assertSame([], WpStubs::$actions);
+    self::assertSame([], WpStubs::$filters);
+  }
+
   public function testComposerAutoloadHasNoMediaHookSideEffects(): void
   {
     $composer = json_decode(

@@ -200,3 +200,15 @@ Anything that attaches WordPress hooks implements `CloakWP\Core\Features\Feature
 ## Utils
 
 Small helpers for recurring WordPress chores: debug logging (`CLOAKWP_DEBUG`), coerce IDs/arrays to `WP_Post`, draft-safe permalink pathnames, author formatting, post-type inventories, and requiring PHP files from a theme directory.
+
+## Media filters
+
+Use `LibraryFilters::add($filter, withAdmin: false)` to make a filter available
+to server-side queries without loading the grid or list controls. Existing
+`LibraryFilter::register()` calls still load the admin integration. The
+`src/Media/Admin` directory is a Composer library containing the hooks and assets.
+
+## Content registration
+
+Use a slug to look up an inline content type or taxonomy. A class name resolves
+only when it identifies one registered slug. Each site has its own registry.

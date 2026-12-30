@@ -594,7 +594,7 @@ class ContentType
   }
 
   /**
-   * Run some code after a post of this type is fetched from the database.
+   * @deprecated This callback has never been dispatched. Use the WordPress the_posts filter.
    */
   public function afterRead(callable $callback): static
   {

@@ -286,3 +286,10 @@ if (!function_exists('do_action')) {
     }
   }
 }
+
+if (!function_exists('get_permalink')) {
+  function get_permalink($post): string
+  {
+    return 'https://example.test/' . $post->post_name . '/';
+  }
+}

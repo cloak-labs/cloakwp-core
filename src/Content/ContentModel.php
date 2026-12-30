@@ -70,11 +70,12 @@ class ContentModel
         throw new InvalidArgumentException("A content type with the slug \"$slug\" is already registered.");
       }
 
-      if (isset($this->types[$class])) {
+      if (isset($this->typesBySlug[$slug])) {
         continue;
       }
 
-      $this->types[$class] = $type;
+      // Inline builders can register several slugs with the same class.
+      $this->types[$class] = array_key_exists($class, $this->types) ? null : $type;
       $this->typesBySlug[$slug] = $type;
 
       $this->applyTypeExtensions($type);
@@ -103,7 +104,7 @@ class ContentModel
 
     $this->typeExtensions[] = $callback;
 
-    foreach ($this->types as $type) {
+    foreach ($this->typesBySlug as $type) {
       $callback($type, $this);
     }
 
@@ -127,11 +128,12 @@ class ContentModel
         throw new InvalidArgumentException("A taxonomy with the slug \"$slug\" is already registered.");
       }
 
-      if (isset($this->taxonomies[$class])) {
+      if (isset($this->taxonomiesBySlug[$slug])) {
         continue;
       }
 
-      $this->taxonomies[$class] = $taxonomy;
+      // Inline builders can register several slugs with the same class.
+      $this->taxonomies[$class] = array_key_exists($class, $this->taxonomies) ? null : $taxonomy;
       $this->taxonomiesBySlug[$slug] = $taxonomy;
 
       if ($this->registeredWithWordPress) {
@@ -155,11 +157,11 @@ class ContentModel
       return $this;
     }
 
-    foreach ($this->types as $type) {
+    foreach ($this->typesBySlug as $type) {
       $type->register();
     }
 
-    foreach ($this->taxonomies as $taxonomy) {
+    foreach ($this->taxonomiesBySlug as $taxonomy) {
       $taxonomy->register($this);
     }
 
@@ -183,11 +185,11 @@ class ContentModel
    */
   public function getTypes(): array
   {
-    return array_values($this->types);
+    return array_values($this->typesBySlug);
   }
 
   /**
-   * Fetch a registered content type by class name or slug.
+   * Fetch a registered content type by unambiguous class name or slug.
    */
   public function getType(string $classOrSlug): object|null
   {
@@ -212,7 +214,7 @@ class ContentModel
   public function getTypesWithPages(): array
   {
     return array_values(array_filter(
-      $this->types,
+      $this->typesBySlug,
       fn($type) => method_exists($type, 'hasSingularPages') && $type->hasSingularPages()
     ));
   }
@@ -222,11 +224,11 @@ class ContentModel
    */
   public function getTaxonomies(): array
   {
-    return array_values($this->taxonomies);
+    return array_values($this->taxonomiesBySlug);
   }
 
   /**
-   * Fetch a registered taxonomy by class name or slug.
+   * Fetch a registered taxonomy by unambiguous class name or slug.
    */
   public function getTaxonomy(string $classOrSlug): Taxonomy|null
   {
@@ -248,14 +250,14 @@ class ContentModel
   /**
    * Return taxonomies associated with a registered content type.
    *
-   * The content type can be referenced by class name or slug. Taxonomy type
+   * The content type can be referenced by unambiguous class name or slug. Taxonomy type
    * dependencies are normalized to slugs before comparison.
    */
   public function getTaxonomiesForType(string $classOrSlug): array
   {
     $typeSlug = $this->resolveTypeReference($classOrSlug);
 
-    return array_values(array_filter($this->taxonomies, function (Taxonomy $taxonomy) use ($typeSlug) {
+    return array_values(array_filter($this->taxonomiesBySlug, function (Taxonomy $taxonomy) use ($typeSlug) {
       return in_array($typeSlug, $this->resolveTypeReferences($taxonomy->getTypes()), true);
     }));
   }
