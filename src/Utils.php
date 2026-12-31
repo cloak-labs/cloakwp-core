@@ -81,14 +81,8 @@ class Utils
       $temp_post->post_name = sanitize_title($temp_post->post_title);
     }
 
-    // Temporarily override the post in WordPress's cache
-    $GLOBALS['post'] = $temp_post;
-
-    // Get the permalink as if it were published
+    // WordPress accepts the draft copy directly. Leave the caller's loop intact.
     $permalink = get_permalink($temp_post);
-
-    // Restore the original post
-    $GLOBALS['post'] = $post;
 
     return parse_url($permalink, PHP_URL_PATH);
   }
